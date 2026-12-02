@@ -13,6 +13,15 @@ class Day2Test {
         assertEquals(3585, Day2.solvePart1(PROD_INPUT))
     }
 
+    @Test
+    fun testPart2() {
+        assertEquals(32, Day2.solvePart2("rybryb"))
+        assertEquals(33, Day2.solvePart2("vrvbvg"))
+        assertEquals(55, Day2.solvePart2("groovyyoyo"))
+        assertEquals(103, Day2.solvePart2("roygbvroygbvroygbv"))
+        assertEquals(5977, Day2.solvePart2(PROD_INPUT))
+    }
+
     private companion object {
         private val PROD_INPUT = Day2.parse()
     }
