@@ -23,6 +23,42 @@ object Day2 : Puzzle<String>(2) {
         return distance
     }
 
+    override fun solvePart2(input: String): Int {
+        val freq = input.groupingBy { it }.eachCountTo(mutableMapOf())
+
+        var position = 0
+        var distance = 0
+
+        while (true) {
+            var bestChar: Char? = null
+            var bestPosition = position
+
+            for (char in freq.keys) {
+                val next = findNext(position, char)
+                if (next > bestPosition) {
+                    bestChar = char
+                    bestPosition = next
+                }
+            }
+
+            if (bestChar == null) {
+                break
+            }
+
+            distance += bestPosition - position
+            position = bestPosition
+
+            val remaining = freq[bestChar]!!
+            if (remaining <= 1) {
+                freq.remove(bestChar)
+            } else {
+                freq[bestChar] = remaining - 1
+            }
+        }
+
+        return distance
+    }
+
     private fun findNext(position: Int, char: Char): Int {
         var position = position
 
