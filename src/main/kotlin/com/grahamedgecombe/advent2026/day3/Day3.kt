@@ -30,4 +30,50 @@ object Day3 : Puzzle<CharGrid>(3) {
 
         return squares
     }
+
+    override fun solvePart2(input: CharGrid): Int {
+        var squares = 0
+
+        for (x0 in 0 until input.width) {
+            for (y0 in 0 until input.height) {
+                if (input[x0, y0] != '#') {
+                    continue
+                }
+
+                for (x1 in 0 until input.width) {
+                    for (y1 in 0 until input.height) {
+                        if (x0 == x1 && y0 == y1) {
+                            continue
+                        } else if (input[x1, y1] != '#') {
+                            continue
+                        }
+
+                        var dx = x1 - x0
+                        var dy = y1 - y0
+
+                        val x2 = x1 + dy
+                        val y2 = y1 - dx
+
+                        if (input[x2, y2] != '#') {
+                            continue
+                        }
+
+                        dx = x2 - x1
+                        dy = y2 - y1
+
+                        val x3 = x2 + dy
+                        val y3 = y2 - dx
+
+                        if (input[x3, y3] != '#') {
+                            continue
+                        }
+
+                        squares++
+                    }
+                }
+            }
+        }
+
+        return squares / 4
+    }
 }
