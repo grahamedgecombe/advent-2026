@@ -16,6 +16,26 @@ object Day5 : Puzzle<List<Button>>(5) {
         return numbers.sum()
     }
 
+    override fun solvePart2(input: List<Button>): Int {
+        val numbers = mutableSetOf<Int>()
+
+        val queue = ArrayDeque<Int>()
+        queue.addFirst(0)
+
+        while (true) {
+            val value = queue.removeFirstOrNull() ?: break
+
+            for (button in input) {
+                val next = button.evaluate(value)
+                if (next in 0 until 10_000 && numbers.add(next)) {
+                    queue.addLast(next)
+                }
+            }
+        }
+
+        return numbers.sum()
+    }
+
     private fun press(buttons: List<Button>, value: Int, remaining: Int, numbers: MutableSet<Int>) {
         numbers += value
 

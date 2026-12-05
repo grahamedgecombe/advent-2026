@@ -10,6 +10,12 @@ class Day5Test {
         assertEquals(24972, Day5.solvePart1(PROD_INPUT))
     }
 
+    @Test
+    fun testPart2() {
+        assertEquals(35332647, Day5.solvePart2(TEST_INPUT_1))
+        assertEquals(38828852, Day5.solvePart2(PROD_INPUT))
+    }
+
     private companion object {
         private val TEST_INPUT_1 = Day5.parse("""
             [9] [*9] [/2] [1->9] [oct] [bksp]
