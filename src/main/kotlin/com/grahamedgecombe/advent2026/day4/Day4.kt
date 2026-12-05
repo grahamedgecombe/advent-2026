@@ -13,47 +13,37 @@ object Day4 : Puzzle<List<String>>(4) {
         }
     }
 
-    private fun matches(barcode: String, instructions: String): Boolean {
-        if (instructions.isEmpty() || instructions.length > barcode.length) {
-            return false
+    override fun solvePart2(input: List<String>): Int {
+        return minLength(input.joinToString(""))
+    }
+
+    private fun minLength(barcode: String): Int {
+        for (len in 1 until barcode.length) {
+            if (isValid(barcode, len)) {
+                return len
+            }
         }
 
-        for ((i, c) in barcode.withIndex()) {
-            if (c == '?') {
-                continue
-            }
+        return barcode.length
+    }
 
-            if (c != instructions[i % instructions.length]) {
-                return false
+    private fun isValid(barcode: String, len: Int): Boolean {
+        val alphabet = mutableSetOf<Char>()
+
+        for (i in 0 until len) {
+            alphabet.clear()
+
+            for ((j, c) in barcode.withIndex()) {
+                if (i == j % len && c != '?') {
+                    alphabet += c
+
+                    if (alphabet.size > 1) {
+                        return false
+                    }
+                }
             }
         }
 
         return true
-    }
-
-    private fun minLength(barcode: String): Int {
-        val alphabet = barcode.toSet().toMutableSet()
-        alphabet.remove('?')
-
-        if (alphabet.isEmpty()) {
-            return 1
-        }
-
-        return minLength(barcode, alphabet, "")
-    }
-
-    private fun minLength(barcode: String, alphabet: Set<Char>, instructions: String): Int {
-        if (matches(barcode, instructions)) {
-            return instructions.length
-        }
-
-        val c = barcode[instructions.length]
-        if (c != '?') {
-            return minLength(barcode, alphabet, instructions + c)
-        }
-
-        return alphabet.minOf { c ->
-            minLength(barcode, alphabet, instructions + c)
-        }
     }
 }
