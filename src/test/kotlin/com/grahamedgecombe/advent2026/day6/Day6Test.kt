@@ -1,5 +1,6 @@
 package com.grahamedgecombe.advent2026.day6
 
+import com.grahamedgecombe.advent2026.util.Vector2
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -8,6 +9,18 @@ class Day6Test {
     fun testPart1() {
         assertEquals(6, Day6.solvePart1(TEST_INPUT_1))
         assertEquals(1282, Day6.solvePart1(PROD_INPUT))
+    }
+
+    @Test
+    fun testPart2() {
+        assertEquals("12,22", Day6.solvePart2(
+            square = TEST_INPUT_1,
+            light1 = Vector2(11, 20),
+            light2 = Vector2(10, 22),
+            light3 = Vector2(12, 20),
+            target = 7,
+        ))
+        assertEquals("42,37", Day6.solvePart2(PROD_INPUT))
     }
 
     private companion object {

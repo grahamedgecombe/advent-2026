@@ -2,9 +2,10 @@ package com.grahamedgecombe.advent2026.day6
 
 import com.grahamedgecombe.advent2026.Puzzle
 import com.grahamedgecombe.advent2026.UnsolvableException
+import com.grahamedgecombe.advent2026.util.Vector2
 import kotlin.math.sqrt
 
-object Day6 : Puzzle<Graph>(6) {
+object Day6 : Puzzle<Array<IntArray>>(6) {
     private val CARDINAL_DIRECTIONS = listOf(
         -1 to 0,
         0 to -1,
@@ -12,7 +13,7 @@ object Day6 : Puzzle<Graph>(6) {
         1 to 0,
     )
 
-    override fun parse(input: Sequence<String>): Graph {
+    override fun parse(input: Sequence<String>): Array<IntArray> {
         val graph = Graph()
 
         for (line in input) {
@@ -26,10 +27,25 @@ object Day6 : Puzzle<Graph>(6) {
             }
         }
 
-        return graph
+        return solve(graph)
     }
 
-    override fun solvePart1(input: Graph): Int {
+    override fun solvePart1(input: Array<IntArray>): Int {
+        val middle = (input.size - 1) / 2
+        return input[middle][middle]
+    }
+
+    override fun solvePart2(input: Array<IntArray>): String {
+        return solvePart2(
+            square = input,
+            light1 = Vector2(47, 30),
+            light2 = Vector2(29, 59),
+            light3 = Vector2(56, 35),
+            target = 2026,
+        )
+    }
+
+    private fun solve(input: Graph): Array<IntArray> {
         // determine the side length of the square
         val size = sqrt(input.nodes.size.toDouble()).toInt()
         if (size * size != input.nodes.size) {
@@ -139,8 +155,75 @@ object Day6 : Puzzle<Graph>(6) {
             }
         } while (changed)
 
-        // middle node should be a singleton if we've solved it
-        val middle = (size - 1) / 2
-        return square[middle][middle].singleOrNull() ?: throw UnsolvableException()
+        // return solution
+        return Array(size) { y ->
+            IntArray(size) { x ->
+                square[y][x].singleOrNull() ?: throw UnsolvableException()
+            }
+        }
+    }
+
+    internal fun solvePart2(
+        square: Array<IntArray>,
+        light1: Vector2,
+        light2: Vector2,
+        light3: Vector2,
+        target: Int,
+    ): String {
+        var square = square
+
+        // make light 1 the origin
+        val light2 = light2 - light1
+        val light3 = light3 - light1
+
+        for (i in 0 until 2) {
+            for (j in 0 until 4) {
+                // find actual positions of the lights relative to light 1
+                val actualLight1 = find(square, 1)
+                val actualLight2 = find(square, 2) - actualLight1
+                val actualLight3 = find(square, 3) - actualLight1
+
+                // if light 2 and light 3 are equal, we've found the correct orientation
+                if (actualLight2 == light2 && actualLight3 == light3) {
+                    // switch origin
+                    val target = find(square, target) - actualLight1 + light1
+                    return "${target.x},${target.y}"
+                }
+
+                square = rotate(square)
+            }
+
+            square = flip(square)
+        }
+
+        throw UnsolvableException()
+    }
+
+    private fun rotate(square: Array<IntArray>): Array<IntArray> {
+        return Array(square.size) { y ->
+            IntArray(square.size) { x ->
+                square[square.size - x - 1][y]
+            }
+        }
+    }
+
+    private fun flip(square: Array<IntArray>): Array<IntArray> {
+        return Array(square.size) { y ->
+            IntArray(square.size) { x ->
+                square[y][square.size - x - 1]
+            }
+        }
+    }
+
+    private fun find(square: Array<IntArray>, target: Int): Vector2 {
+        for ((y, row) in square.withIndex()) {
+            for ((x, value) in row.withIndex()) {
+                if (value == target) {
+                    return Vector2(x, y)
+                }
+            }
+        }
+
+        throw UnsolvableException()
     }
 }
