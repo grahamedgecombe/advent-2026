@@ -10,6 +10,12 @@ class Day8Test {
         assertEquals("nhkbmvwmdwkbmdnh", Day8.solvePart1(PROD_INPUT))
     }
 
+    @Test
+    fun testPart2() {
+        assertEquals("edebcaac", Day8.solvePart2(TEST_INPUT_1))
+        assertEquals("bdmvwnhkkwdnhkbm", Day8.solvePart2(PROD_INPUT))
+    }
+
     private companion object {
         private val TEST_INPUT_1 = Day8.parse("""
             Seed: abcde
