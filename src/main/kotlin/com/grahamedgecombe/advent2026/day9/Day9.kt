@@ -6,14 +6,8 @@ import com.grahamedgecombe.advent2026.util.CharGrid
 import com.grahamedgecombe.advent2026.util.Vector2
 
 object Day9 : Puzzle<CharGrid>(9) {
-    private val SIDES = mapOf(
-        '|' to (Side.Top.mask or Side.Bottom.mask),
-        '-' to (Side.Left.mask or Side.Right.mask),
-        'F' to (Side.Bottom.mask or Side.Right.mask),
-        '7' to (Side.Bottom.mask or Side.Left.mask),
-        'L' to (Side.Top.mask or Side.Right.mask),
-        'J' to (Side.Top.mask or Side.Left.mask),
-    )
+    private val TILES = charArrayOf('|', '-', 'F', '7', 'L', 'J')
+    private val SIDES = IntArray(128)
     private val WEIGHTS = mapOf(
         '|' to 2,
         '-' to 3,
@@ -22,6 +16,15 @@ object Day9 : Puzzle<CharGrid>(9) {
         'L' to 11,
         'J' to 13,
     )
+
+    init {
+        SIDES['|'.code] = Side.Top.mask or Side.Bottom.mask
+        SIDES['-'.code] = Side.Left.mask or Side.Right.mask
+        SIDES['F'.code] = Side.Bottom.mask or Side.Right.mask
+        SIDES['7'.code] = Side.Bottom.mask or Side.Left.mask
+        SIDES['L'.code] = Side.Top.mask or Side.Right.mask
+        SIDES['J'.code] = Side.Top.mask or Side.Left.mask
+    }
 
     override fun parse(input: Sequence<String>): CharGrid {
         return CharGrid.parse(input.toList(), default = '#')
@@ -81,16 +84,17 @@ object Day9 : Puzzle<CharGrid>(9) {
                 continue
             }
 
-            if (side.opposite.mask and SIDES.getOrDefault(neighbour, 0) != 0) {
+            if (side.opposite.mask and SIDES[neighbour.code] != 0) {
                 connected = connected or side.mask
             } else {
                 disconnected = disconnected or side.mask
             }
         }
 
-        return SIDES.filterValues {
-            it and connected == connected && it and disconnected == 0
-        }.map { it.key }
+        return TILES.filter { tile ->
+            val sides = SIDES[tile.code]
+            sides and connected == connected && sides and disconnected == 0
+        }
     }
 
     private fun solve(grid: CharGrid, traces: Int, dirty: List<Vector2>): CharGrid? {
@@ -164,7 +168,7 @@ object Day9 : Puzzle<CharGrid>(9) {
     }
 
     private fun next(grid: CharGrid, current: Vector2, prev: Vector2?): Vector2? {
-        val sides = SIDES.getOrDefault(grid[current], 0)
+        val sides = SIDES[grid[current].code]
 
         for (side in Side.entries) {
             if (side.mask and sides == 0) {
@@ -176,7 +180,7 @@ object Day9 : Puzzle<CharGrid>(9) {
                 continue
             }
 
-            if (side.opposite.mask and SIDES.getOrDefault(grid[next], 0) != 0) {
+            if (side.opposite.mask and SIDES[grid[next].code] != 0) {
                 return next
             }
         }
