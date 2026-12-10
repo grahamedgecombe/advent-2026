@@ -1,7 +1,9 @@
 package com.grahamedgecombe.advent2026.day9
 
 import com.grahamedgecombe.advent2026.Puzzle
+import com.grahamedgecombe.advent2026.UnsolvableException
 import com.grahamedgecombe.advent2026.util.CharGrid
+import com.grahamedgecombe.advent2026.util.Vector2
 import java.util.Collections
 
 object Day9 : Puzzle<CharGrid>(9) {
@@ -27,45 +29,161 @@ object Day9 : Puzzle<CharGrid>(9) {
     }
 
     override fun solvePart1(input: CharGrid): Long {
-        val connected = mutableSetOf<Side>()
-        val disconnected = mutableSetOf<Side>()
+        propagate(input)
+        return time(input)
+    }
+
+    override fun solvePart2(input: CharGrid): Long {
+        val traces = input.width * input.height - input.count { (_, tile) -> tile == '#' }
+        val solution = solve(input, traces) ?: throw UnsolvableException()
+        return time(solution)
+    }
+
+    private fun time(grid: CharGrid): Long {
+        return grid.sumOf { (v, tile) ->
+            WEIGHTS.getOrDefault(tile, 0).toLong() * (v.x * 1000 + v.y + 1)
+        }
+    }
+
+    private fun propagate(grid: CharGrid) {
         var changed: Boolean
         do {
             changed = false
 
-            for ((v, tile) in input) {
+            for ((v, tile) in grid) {
                 if (tile != '.') {
                     continue
                 }
 
-                connected.clear()
-                disconnected.clear()
-
-                for (side in Side.entries) {
-                    val neighbour = input[v + side.vector]
-                    if (neighbour == '.') {
-                        continue
-                    }
-
-                    if (side.opposite in SIDES.getOrDefault(neighbour, emptySet())) {
-                        connected += side
-                    } else {
-                        disconnected += side
-                    }
-                }
-
-                val candidate = SIDES.filterValues {
-                    it.containsAll(connected) && Collections.disjoint(it, disconnected)
-                }.map { it.key }.singleOrNull()
+                val candidate = candidates(grid, v).singleOrNull()
                 if (candidate != null) {
-                    input[v] = candidate
+                    grid[v] = candidate
                     changed = true
                 }
             }
         } while (changed)
+    }
 
-        return input.sumOf { (v, tile) ->
-            WEIGHTS.getOrDefault(tile, 0).toLong() * (v.x * 1000 + v.y + 1)
+    private fun candidates(grid: CharGrid, v: Vector2): List<Char> {
+        val connected = mutableSetOf<Side>()
+        val disconnected = mutableSetOf<Side>()
+
+        for (side in Side.entries) {
+            val neighbour = grid[v + side.vector]
+            if (neighbour == '.') {
+                continue
+            }
+
+            if (side.opposite in SIDES.getOrDefault(neighbour, emptySet())) {
+                connected += side
+            } else {
+                disconnected += side
+            }
+        }
+
+        return SIDES.filterValues {
+            it.containsAll(connected) && Collections.disjoint(it, disconnected)
+        }.map { it.key }
+    }
+
+    private fun solve(grid: CharGrid, traces: Int): CharGrid? {
+        propagate(grid)
+
+        val status = check(grid, traces)
+        if (status == Status.Valid) {
+            return grid
+        } else if (status == Status.Invalid) {
+            return null
+        }
+
+        val (v, candidates) = bestCandidate(grid) ?: return null
+        for (candidate in candidates) {
+            val copy = CharGrid(grid)
+            copy[v] = candidate
+
+            val solution = solve(copy, traces)
+            if (solution != null) {
+                return solution
+            }
+        }
+
+        return null
+    }
+
+    private fun bestCandidate(grid: CharGrid): Pair<Vector2, List<Char>>? {
+        var best: Pair<Vector2, List<Char>>? = null
+
+        for ((v, tile) in grid) {
+            if (tile != '.') {
+                continue
+            }
+
+            val candidates = candidates(grid, v)
+            if (candidates.isEmpty()) {
+                return null
+            }
+
+            if (best == null || candidates.size < best.second.size) {
+                best = Pair(v, candidates)
+            }
+        }
+
+        return best
+    }
+
+    private fun check(grid: CharGrid, traces: Int): Status {
+        val visited = mutableSetOf<Vector2>()
+
+        for ((v, tile) in grid) {
+            if (tile !in SIDES || v in visited) {
+                continue
+            }
+
+            val cycleLen = walk(grid, v, visited) ?: continue
+            return if (cycleLen == traces) {
+                Status.Valid
+            } else {
+                Status.Invalid
+            }
+        }
+
+        return Status.Unsure
+    }
+
+    private fun next(grid: CharGrid, current: Vector2, prev: Vector2?): Vector2? {
+        for (side in SIDES.getOrDefault(grid[current], emptySet())) {
+            val next = current + side.vector
+            if (next == prev) {
+                continue
+            }
+
+            if (side.opposite in SIDES.getOrDefault(grid[next], emptySet())) {
+                return next
+            }
+        }
+
+        return null
+    }
+
+    private fun walk(grid: CharGrid, start: Vector2, visited: MutableSet<Vector2>): Int? {
+        var len = 1
+        var prev: Vector2? = null
+        var current = start
+        visited += current
+
+        while (true) {
+            val next = next(grid, current, prev)
+            if (next == null) {
+                return null // dead end
+            } else if (next == start) {
+                return len // cycle
+            } else if (!visited.add(next)) {
+                return null // visited in a different cycle
+            }
+
+            prev = current
+            current = next
+            len++
         }
     }
 }

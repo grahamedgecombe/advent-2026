@@ -12,6 +12,13 @@ class Day9Test {
         assertEquals(7975420938, Day9.solvePart1(PROD_INPUT))
     }
 
+    @Test
+    fun testPart2() {
+        assertEquals(662985, Day9.solvePart2(TEST_INPUT_1))
+        assertEquals(2663193, Day9.solvePart2(TEST_INPUT_3))
+        assertEquals(8776924393, Day9.solvePart2(PROD_INPUT))
+    }
+
     private companion object {
         private val TEST_INPUT_1 = Day9.parse("""
             ...#..
