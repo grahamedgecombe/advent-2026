@@ -4,16 +4,15 @@ import com.grahamedgecombe.advent2026.Puzzle
 import com.grahamedgecombe.advent2026.UnsolvableException
 import com.grahamedgecombe.advent2026.util.CharGrid
 import com.grahamedgecombe.advent2026.util.Vector2
-import java.util.Collections
 
 object Day9 : Puzzle<CharGrid>(9) {
     private val SIDES = mapOf(
-        '|' to setOf(Side.Top, Side.Bottom),
-        '-' to setOf(Side.Left, Side.Right),
-        'F' to setOf(Side.Bottom, Side.Right),
-        '7' to setOf(Side.Bottom, Side.Left),
-        'L' to setOf(Side.Top, Side.Right),
-        'J' to setOf(Side.Top, Side.Left),
+        '|' to (Side.Top.mask or Side.Bottom.mask),
+        '-' to (Side.Left.mask or Side.Right.mask),
+        'F' to (Side.Bottom.mask or Side.Right.mask),
+        '7' to (Side.Bottom.mask or Side.Left.mask),
+        'L' to (Side.Top.mask or Side.Right.mask),
+        'J' to (Side.Top.mask or Side.Left.mask),
     )
     private val WEIGHTS = mapOf(
         '|' to 2,
@@ -73,8 +72,8 @@ object Day9 : Puzzle<CharGrid>(9) {
     }
 
     private fun candidates(grid: CharGrid, v: Vector2): List<Char> {
-        val connected = mutableSetOf<Side>()
-        val disconnected = mutableSetOf<Side>()
+        var connected = 0
+        var disconnected = 0
 
         for (side in Side.entries) {
             val neighbour = grid[v + side.vector]
@@ -82,15 +81,15 @@ object Day9 : Puzzle<CharGrid>(9) {
                 continue
             }
 
-            if (side.opposite in SIDES.getOrDefault(neighbour, emptySet())) {
-                connected += side
+            if (side.opposite.mask and SIDES.getOrDefault(neighbour, 0) != 0) {
+                connected = connected or side.mask
             } else {
-                disconnected += side
+                disconnected = disconnected or side.mask
             }
         }
 
         return SIDES.filterValues {
-            it.containsAll(connected) && Collections.disjoint(it, disconnected)
+            it and connected == connected && it and disconnected == 0
         }.map { it.key }
     }
 
@@ -159,13 +158,19 @@ object Day9 : Puzzle<CharGrid>(9) {
     }
 
     private fun next(grid: CharGrid, current: Vector2, prev: Vector2?): Vector2? {
-        for (side in SIDES.getOrDefault(grid[current], emptySet())) {
+        val sides = SIDES.getOrDefault(grid[current], 0)
+
+        for (side in Side.entries) {
+            if (side.mask and sides == 0) {
+                continue
+            }
+
             val next = current + side.vector
             if (next == prev) {
                 continue
             }
 
-            if (side.opposite in SIDES.getOrDefault(grid[next], emptySet())) {
+            if (side.opposite.mask and SIDES.getOrDefault(grid[next], 0) != 0) {
                 return next
             }
         }

@@ -8,6 +8,8 @@ enum class Side(val vector: Vector2) {
     Right(Vector2(1, 0)),
     Bottom(Vector2(0, 1));
 
+    val mask = 1 shl ordinal
+
     val opposite: Side
         get() = when (this) {
             Top -> Bottom
