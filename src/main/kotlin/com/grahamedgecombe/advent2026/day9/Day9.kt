@@ -46,22 +46,26 @@ object Day9 : Puzzle<CharGrid>(9) {
     }
 
     private fun propagate(grid: CharGrid) {
-        var changed: Boolean
-        do {
-            changed = false
+        val queue = ArrayDeque<Vector2>()
+        for ((v, tile) in grid) {
+            if (tile == '.') {
+                queue += v
+            }
+        }
 
-            for ((v, tile) in grid) {
-                if (tile != '.') {
-                    continue
-                }
+        while (true) {
+            val v = queue.removeFirstOrNull() ?: break
 
-                val candidate = candidates(grid, v).singleOrNull()
-                if (candidate != null) {
-                    grid[v] = candidate
-                    changed = true
+            val candidate = candidates(grid, v).singleOrNull() ?: continue
+            grid[v] = candidate
+
+            for (side in Side.entries) {
+                val neighbour = v + side.vector
+                if (grid[neighbour] == '.') {
+                    queue += neighbour
                 }
             }
-        } while (changed)
+        }
     }
 
     private fun candidates(grid: CharGrid, v: Vector2): List<Char> {
