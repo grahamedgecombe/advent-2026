@@ -147,7 +147,7 @@ object Day9 : Puzzle<CharGrid>(9) {
         for (y in 0 until grid.height) {
             for (x in 0 until grid.width) {
                 val tile = grid[x, y]
-                if (tile !in SIDES) {
+                if (tile == '.' || tile == '#') {
                     continue
                 }
 
