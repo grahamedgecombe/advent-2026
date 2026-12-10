@@ -29,13 +29,13 @@ object Day9 : Puzzle<CharGrid>(9) {
     }
 
     override fun solvePart1(input: CharGrid): Long {
-        propagate(input)
+        propagate(input, unknowns(input))
         return time(input)
     }
 
     override fun solvePart2(input: CharGrid): Long {
         val traces = input.width * input.height - input.count { (_, tile) -> tile == '#' }
-        val solution = solve(input, traces) ?: throw UnsolvableException()
+        val solution = solve(input, traces, unknowns(input)) ?: throw UnsolvableException()
         return time(solution)
     }
 
@@ -45,13 +45,17 @@ object Day9 : Puzzle<CharGrid>(9) {
         }
     }
 
-    private fun propagate(grid: CharGrid) {
+    private fun unknowns(grid: CharGrid): List<Vector2> {
+        return grid.filter { (_, tile) -> tile == '.' }.map { it.first }
+    }
+
+    private fun neighbours(v: Vector2): List<Vector2> {
+        return Side.entries.map { v + it.vector }
+    }
+
+    private fun propagate(grid: CharGrid, dirty: List<Vector2>) {
         val queue = ArrayDeque<Vector2>()
-        for ((v, tile) in grid) {
-            if (tile == '.') {
-                queue += v
-            }
-        }
+        queue += dirty
 
         while (true) {
             val v = queue.removeFirstOrNull() ?: break
@@ -90,8 +94,8 @@ object Day9 : Puzzle<CharGrid>(9) {
         }.map { it.key }
     }
 
-    private fun solve(grid: CharGrid, traces: Int): CharGrid? {
-        propagate(grid)
+    private fun solve(grid: CharGrid, traces: Int, dirty: List<Vector2>): CharGrid? {
+        propagate(grid, dirty)
 
         val status = check(grid, traces)
         if (status == Status.Valid) {
@@ -105,7 +109,7 @@ object Day9 : Puzzle<CharGrid>(9) {
             val copy = CharGrid(grid)
             copy[v] = candidate
 
-            val solution = solve(copy, traces)
+            val solution = solve(copy, traces, neighbours(v))
             if (solution != null) {
                 return solution
             }
