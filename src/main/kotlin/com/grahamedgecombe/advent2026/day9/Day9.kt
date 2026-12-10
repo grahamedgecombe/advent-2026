@@ -59,7 +59,7 @@ object Day9 : Puzzle<CharGrid>(9) {
         while (true) {
             val v = queue.removeFirstOrNull() ?: break
 
-            val candidate = candidates(grid, v).singleOrNull() ?: continue
+            val candidate = candidates(grid, v.x, v.y).singleOrNull() ?: continue
             grid[v] = candidate
 
             for (side in Side.entries) {
@@ -71,12 +71,12 @@ object Day9 : Puzzle<CharGrid>(9) {
         }
     }
 
-    private fun candidates(grid: CharGrid, v: Vector2): List<Char> {
+    private fun candidates(grid: CharGrid, x: Int, y: Int): List<Char> {
         var connected = 0
         var disconnected = 0
 
         for (side in Side.entries) {
-            val neighbour = grid[v + side.vector]
+            val neighbour = grid[x + side.vector.x, y + side.vector.y]
             if (neighbour == '.') {
                 continue
             }
@@ -120,18 +120,21 @@ object Day9 : Puzzle<CharGrid>(9) {
     private fun bestCandidate(grid: CharGrid): Pair<Vector2, List<Char>>? {
         var best: Pair<Vector2, List<Char>>? = null
 
-        for ((v, tile) in grid) {
-            if (tile != '.') {
-                continue
-            }
+        for (y in 0 until grid.height) {
+            for (x in 0 until grid.width) {
+                val tile = grid[x, y]
+                if (tile != '.') {
+                    continue
+                }
 
-            val candidates = candidates(grid, v)
-            if (candidates.isEmpty()) {
-                return null
-            }
+                val candidates = candidates(grid, x, y)
+                if (candidates.isEmpty()) {
+                    return null
+                }
 
-            if (best == null || candidates.size < best.second.size) {
-                best = Pair(v, candidates)
+                if (best == null || candidates.size < best.second.size) {
+                    best = Pair(Vector2(x, y), candidates)
+                }
             }
         }
 
@@ -141,16 +144,24 @@ object Day9 : Puzzle<CharGrid>(9) {
     private fun check(grid: CharGrid, traces: Int): Status {
         val visited = mutableSetOf<Vector2>()
 
-        for ((v, tile) in grid) {
-            if (tile !in SIDES || v in visited) {
-                continue
-            }
+        for (y in 0 until grid.height) {
+            for (x in 0 until grid.width) {
+                val tile = grid[x, y]
+                if (tile !in SIDES) {
+                    continue
+                }
 
-            val cycleLen = walk(grid, v, visited) ?: continue
-            return if (cycleLen == traces) {
-                Status.Valid
-            } else {
-                Status.Invalid
+                val v = Vector2(x, y)
+                if (v in visited) {
+                    continue
+                }
+
+                val cycleLen = walk(grid, v, visited) ?: continue
+                return if (cycleLen == traces) {
+                    Status.Valid
+                } else {
+                    Status.Invalid
+                }
             }
         }
 
