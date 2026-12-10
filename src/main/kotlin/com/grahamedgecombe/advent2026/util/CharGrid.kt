@@ -5,11 +5,15 @@ class CharGrid private constructor(
     val width: Int,
     val height: Int,
     private val default: Char,
-) {
+) : Iterable<Pair<Vector2, Char>> {
     constructor(grid: CharGrid) : this(grid.tiles.copyOf(), grid.width, grid.height, grid.default)
     constructor(width: Int, height: Int, default: Char) : this(CharArray(width * height) {
         default
     }, width, height, default)
+
+    operator fun get(v: Vector2): Char {
+        return get(v.x, v.y)
+    }
 
     operator fun get(x: Int, y: Int): Char {
         return if (x in 0 until width && y in 0 until height) {
@@ -25,6 +29,10 @@ class CharGrid private constructor(
         }
     }
 
+    operator fun set(v: Vector2, c: Char) {
+        return set(v.x, v.y, c)
+    }
+
     override fun toString(): String {
         val builder = StringBuilder()
 
@@ -37,6 +45,17 @@ class CharGrid private constructor(
         }
 
         return builder.toString()
+    }
+
+    override fun iterator(): Iterator<Pair<Vector2, Char>> {
+        return iterator {
+            var i = 0
+            for (y in 0 until height) {
+                for (x in 0 until width) {
+                    yield(Pair(Vector2(x, y), tiles[i++]))
+                }
+            }
+        }
     }
 
     companion object {
