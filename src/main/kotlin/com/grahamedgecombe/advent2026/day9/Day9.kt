@@ -142,21 +142,16 @@ object Day9 : Puzzle<CharGrid>(9) {
     }
 
     private fun check(grid: CharGrid, traces: Int): Status {
-        val visited = mutableSetOf<Vector2>()
+        val visited = BooleanArray(grid.width * grid.height)
 
         for (y in 0 until grid.height) {
             for (x in 0 until grid.width) {
                 val tile = grid[x, y]
-                if (tile == '.' || tile == '#') {
+                if (tile == '.' || tile == '#' || visited[y * grid.width + x]) {
                     continue
                 }
 
-                val v = Vector2(x, y)
-                if (v in visited) {
-                    continue
-                }
-
-                val cycleLen = walk(grid, v, visited) ?: continue
+                val cycleLen = walk(grid, Vector2(x, y), visited) ?: continue
                 return if (cycleLen == traces) {
                     Status.Valid
                 } else {
@@ -189,11 +184,11 @@ object Day9 : Puzzle<CharGrid>(9) {
         return null
     }
 
-    private fun walk(grid: CharGrid, start: Vector2, visited: MutableSet<Vector2>): Int? {
+    private fun walk(grid: CharGrid, start: Vector2, visited: BooleanArray): Int? {
         var len = 1
         var prev: Vector2? = null
         var current = start
-        visited += current
+        visited[current.y * grid.width + current.x] = true
 
         while (true) {
             val next = next(grid, current, prev)
@@ -201,9 +196,13 @@ object Day9 : Puzzle<CharGrid>(9) {
                 return null // dead end
             } else if (next == start) {
                 return len // cycle
-            } else if (!visited.add(next)) {
+            }
+
+            val index = next.y * grid.width + next.x
+            if (visited[index]) {
                 return null // visited in a different cycle
             }
+            visited[index] = true
 
             prev = current
             current = next
