@@ -10,6 +10,12 @@ class Day11Test {
         assertEquals(3475220307, Day11.solvePart1(PROD_INPUT))
     }
 
+    @Test
+    fun testPart2() {
+        assertEquals(40, Day11.solvePart2(TEST_INPUT_1))
+        assertEquals(144448761156520, Day11.solvePart2(PROD_INPUT))
+    }
+
     private companion object {
         private val TEST_INPUT_1 = Day11.parse("""
             acc = acc + 48 if acc < 460
