@@ -1,6 +1,7 @@
 package com.grahamedgecombe.advent2026
 
 import com.grahamedgecombe.advent2026.day1.Day1
+import com.grahamedgecombe.advent2026.day10.Day10
 import com.grahamedgecombe.advent2026.day2.Day2
 import com.grahamedgecombe.advent2026.day3.Day3
 import com.grahamedgecombe.advent2026.day4.Day4
@@ -23,6 +24,7 @@ fun main(args: Array<String>) {
         Day7,
         Day8,
         Day9,
+        Day10,
     )
 
     val day = args.firstOrNull()?.toIntOrNull()
