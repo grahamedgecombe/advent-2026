@@ -2,6 +2,7 @@ package com.grahamedgecombe.advent2026.day10
 
 import com.grahamedgecombe.advent2026.Puzzle
 import com.grahamedgecombe.advent2026.UnsolvableException
+import com.grahamedgecombe.advent2026.util.AStar
 import com.grahamedgecombe.advent2026.util.Bfs
 import com.grahamedgecombe.advent2026.util.CharGrid
 import com.grahamedgecombe.advent2026.util.Vector2
@@ -31,6 +32,12 @@ object Day10 : Puzzle<List<CharGrid>>(10) {
     override fun solvePart1(input: List<CharGrid>): Long {
         return input.fold(1L) { acc, grid ->
             acc * solve(grid)
+        }
+    }
+
+    override fun solvePart2(input: List<CharGrid>): Long {
+        return input.fold(1L) { acc, grid ->
+            acc * solvePart2(grid)
         }
     }
 
@@ -74,5 +81,12 @@ object Day10 : Puzzle<List<CharGrid>>(10) {
             val path = Bfs.search(graph, partition).firstOrNull() ?: throw UnsolvableException()
             path.size - 1
         }
+    }
+
+    private fun solvePart2(grid: CharGrid): Int {
+        val graph = BroadcastGraph(grid)
+        val root = grid.filter { (_, tile) -> tile == '@' }.map { it.first }.toList()
+        val path = AStar.search(graph, root).firstOrNull() ?: throw UnsolvableException()
+        return path.nodes.size - 1
     }
 }
